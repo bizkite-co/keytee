@@ -12,6 +12,7 @@ interface LogEntry {
 
 const App = () => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
+  const lastLogRef = React.useRef<number>(0); // Track timestamp of last printed log
 
   useEffect(() => {
     const interval = setInterval(async () => {
@@ -43,6 +44,15 @@ const App = () => {
           }).filter((x): x is LogEntry => x !== null);
 
           setLogs(recentLogs.reverse());
+          
+          // Stream ONLY NEW logs to Metro console
+          if (recentLogs.length > 0) {
+            const latest = recentLogs[recentLogs.length - 1]; // Get the absolute newest log (end of file)
+            if (latest.ts > lastLogRef.current) {
+               console.log(`[${new Date(latest.ts).toLocaleTimeString()}] [${latest.pkg}] ${latest.content}`); 
+               lastLogRef.current = latest.ts;
+            }
+          }
         }
       } catch (err) {
         console.error("Failed to read log", err);
