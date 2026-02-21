@@ -55,9 +55,9 @@ reload: ## Send "Reload" menu key event (Shake gesture equivalent)
 # Debugging
 # ==============================================================================
 
-logs: ## Tail the internal key event log file
-	$(ADB) exec-out run-as com.key_tee cat files/key_events.csv
+logs: ## Live tail of the log file (Real-time)
+	$(ADB) shell run-as com.keytee tail -f files/key_events.csv
 
 pull-logs: ## Save logs to local file.
-	$(ADB) exec-out run-as com.key_tee cat files/key_events.csv > local_key_events.csv
+	$(ADB) exec-out run-as com.keytee cat files/key_events.csv > local_key_events.csv
 	@echo "Logs saved to local_key_events.csv"
